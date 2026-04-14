@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from models.schemas import RapportMenage, ChambreStatut, StockArticles, StatutChambre, CategorieChombre
+from models.schemas import RapportMenage, ChambreStatut, StockArticles, StatutChambre, CategorieChambre
 
 router = APIRouter()
 
@@ -11,17 +11,17 @@ stock_db: StockArticles = StockArticles(
     brosse_dent=50
 )
 
-# Statut des chambres
+# Statut initial des chambres
 chambres_db: dict[int, ChambreStatut] = {
-    101: ChambreStatut(numero_chambre=101, statut=StatutChambre.propre, categorie=CategorieChombre.standard),
-    102: ChambreStatut(numero_chambre=102, statut=StatutChambre.propre, categorie=CategorieChombre.standard),
-    103: ChambreStatut(numero_chambre=103, statut=StatutChambre.sale, categorie=CategorieChombre.standard),
-    201: ChambreStatut(numero_chambre=201, statut=StatutChambre.propre, categorie=CategorieChombre.suite_senior),
-    202: ChambreStatut(numero_chambre=202, statut=StatutChambre.sale, categorie=CategorieChombre.suite_senior),
-    301: ChambreStatut(numero_chambre=301, statut=StatutChambre.propre, categorie=CategorieChombre.suite_prestige),
+    101: ChambreStatut(numero_chambre=101, statut=StatutChambre.propre,   categorie=CategorieChambre.standard),
+    102: ChambreStatut(numero_chambre=102, statut=StatutChambre.propre,   categorie=CategorieChambre.standard),
+    103: ChambreStatut(numero_chambre=103, statut=StatutChambre.sale,     categorie=CategorieChambre.standard),
+    201: ChambreStatut(numero_chambre=201, statut=StatutChambre.propre,   categorie=CategorieChambre.suite_senior),
+    202: ChambreStatut(numero_chambre=202, statut=StatutChambre.sale,     categorie=CategorieChambre.suite_senior),
+    301: ChambreStatut(numero_chambre=301, statut=StatutChambre.propre,   categorie=CategorieChambre.suite_prestige),
 }
 
-# Articles consommés par chambre par nuitée
+# Articles consommés par chambre par nuitée (selon le cahier des charges)
 ARTICLES_PAR_CHAMBRE = {
     "gel_douche": 1,
     "papier_hygienique": 1,
@@ -33,8 +33,9 @@ ARTICLES_PAR_CHAMBRE = {
 @router.post("/rapport", summary="Notifier le ménage d'une chambre")
 def notifier_menage(rapport: RapportMenage):
     """
-    La femme de ménage notifie la réceptionniste après chaque ménage effectué.
+    La femme de ménage notifie la réceptionniste après chaque ménage effectué par chambre.
     Les articles sont remplacés et la chambre devient propre.
+    Seules les chambres propres sont vendues par l'hôtel.
     """
     if rapport.numero_chambre not in chambres_db:
         raise HTTPException(status_code=404, detail="Chambre introuvable")
@@ -43,15 +44,18 @@ def notifier_menage(rapport: RapportMenage):
 
     if rapport.articles_remplaces:
         # Vérifier le stock avant remplacement
-        if stock_db.gel_douche < 1 or stock_db.papier_hygienique < 1 \
-                or stock_db.pantoufle < 1 or stock_db.brosse_dent < 1:
-            raise HTTPException(status_code=400, detail="Stock insuffisant pour remplacer les articles")
+        if (stock_db.gel_douche < 1 or stock_db.papier_hygienique < 1
+                or stock_db.pantoufle < 1 or stock_db.brosse_dent < 1):
+            raise HTTPException(
+                status_code=400,
+                detail="Stock insuffisant pour remplacer les articles. Réapprovisionnement nécessaire."
+            )
 
         # Déduire du stock
-        stock_db.gel_douche -= 1
-        stock_db.papier_hygienique -= 1
-        stock_db.pantoufle -= 1
-        stock_db.brosse_dent -= 1
+        stock_db.gel_douche -= ARTICLES_PAR_CHAMBRE["gel_douche"]
+        stock_db.papier_hygienique -= ARTICLES_PAR_CHAMBRE["papier_hygienique"]
+        stock_db.pantoufle -= ARTICLES_PAR_CHAMBRE["pantoufle"]
+        stock_db.brosse_dent -= ARTICLES_PAR_CHAMBRE["brosse_dent"]
 
         chambre.statut = StatutChambre.propre
 
@@ -77,18 +81,29 @@ def chambres_propres():
     return {"chambres_propres": propres, "nombre": len(propres)}
 
 
+@router.put("/chambres/{numero}/statut", summary="Mettre à jour le statut d'une chambre")
+def maj_statut_chambre(numero: int, statut: StatutChambre):
+    if numero not in chambres_db:
+        raise HTTPException(status_code=404, detail="Chambre introuvable")
+    chambres_db[numero].statut = statut
+    return {"message": f"Chambre {numero} → {statut}", "chambre": chambres_db[numero]}
+
+
 @router.get("/stock", summary="Voir le stock des articles")
 def voir_stock():
+    """
+    Le comptable vérifie les restes des articles en stock pour les chambres.
+    """
     return stock_db
 
 
 @router.put("/stock", summary="Réapprovisionner le stock")
 def reapprovisionner(nouveau_stock: StockArticles):
     """
-    Le comptable vérifie et réapprovisionne les articles en stock.
+    Le comptable réapprovisionne les articles en stock après vérification.
     """
     stock_db.gel_douche = nouveau_stock.gel_douche
     stock_db.papier_hygienique = nouveau_stock.papier_hygienique
     stock_db.pantoufle = nouveau_stock.pantoufle
     stock_db.brosse_dent = nouveau_stock.brosse_dent
-    return {"message": "Stock mis à jour", "stock": stock_db}
+    return {"message": "Stock mis à jour avec succès", "stock": stock_db}

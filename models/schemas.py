@@ -4,9 +4,9 @@ from enum import Enum
 from datetime import date
 
 
-# ─── RESERVATIONS ───────────────────────────────────────────────────────────
+# ─── RESERVATIONS ────────────────────────────────────────────────────────────
 
-class CategorieChombre(str, Enum):
+class CategorieChambre(str, Enum):
     standard = "Standard"
     suite_senior = "Suite Senior"
     suite_prestige = "Suite Prestige"
@@ -20,7 +20,7 @@ class ReservationCreate(BaseModel):
     client_nom: str
     client_prenom: str
     piece_identite: str
-    categorie_chambre: CategorieChombre
+    categorie_chambre: CategorieChambre
     date_arrivee: date
     date_depart: date
 
@@ -53,7 +53,7 @@ class RapportMenage(BaseModel):
 class ChambreStatut(BaseModel):
     numero_chambre: int
     statut: StatutChambre
-    categorie: CategorieChombre
+    categorie: CategorieChambre
 
 class StockArticles(BaseModel):
     gel_douche: int

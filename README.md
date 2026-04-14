@@ -1,58 +1,79 @@
-# 🏨 Hotel & Restaurant API
+# Hotel & Restaurant API — INFO_572
 
-Web services REST basés sur le processus métier BPMN d'un hôtel et restaurant.
+Web services RESTful pour la gestion d'un hôtel et restaurant, basés sur le workflow BPMN du cours SOA & Microservices.
 
-## 📋 Services
+## Technologies
 
-### 1. Service Réservations (`/reservations`)
-Gère le cycle complet d'une réservation client :
-- `POST /reservations/` — Créer une réservation (avec émission automatique de facture)
-- `GET /reservations/` — Lister toutes les réservations
-- `GET /reservations/{id}` — Détail d'une réservation
-- `PUT /reservations/{id}/payer` — Encaisser le paiement
-- `GET /reservations/factures/jour` — Tableau de bord comptable du jour
+- **Python 3.10+**
+- **FastAPI** — framework web
+- **Pydantic** — validation des données
+- **Uvicorn** — serveur ASGI
 
-### 2. Service Ménage & Stock (`/menage`)
-Gère le ménage des chambres et le stock des articles :
-- `POST /menage/rapport` — Notifier le ménage d'une chambre (femme de ménage → réceptionniste)
-- `GET /menage/chambres` — Lister toutes les chambres et leur statut
-- `GET /menage/chambres/propres` — Chambres propres disponibles à la vente
-- `GET /menage/stock` — Voir le stock des articles
-- `PUT /menage/stock` — Réapprovisionner le stock
-
-### 3. Service Restaurant (`/restaurant`)
-Gère le menu et les commandes du restaurant :
-- `GET /restaurant/menu` — Afficher le menu (diffusé sur site web et Facebook)
-- `POST /restaurant/commandes` — Passer une commande
-- `GET /restaurant/commandes` — Lister toutes les commandes
-- `GET /restaurant/commandes/{id}` — Détail d'une commande
-
-## 🚀 Installation et lancement
+## Installation
 
 ```bash
-# Installer les dépendances
 pip install -r requirements.txt
+```
 
-# Lancer le serveur
+## Lancer le serveur
+
+```bash
 uvicorn main:app --reload
 ```
 
-## 📖 Documentation interactive
+Documentation interactive disponible sur : `http://localhost:8000/docs`
 
-Une fois le serveur lancé, ouvrez votre navigateur :
-- Swagger UI : http://localhost:8000/docs
-- ReDoc : http://localhost:8000/redoc
+---
 
-## 🏠 Catégories de chambres et tarifs
+## Web Services
 
-| Catégorie | Tarif / nuit |
-|-----------|-------------|
-| Standard | 50 000 MGA |
-| Suite Senior | 120 000 MGA |
-| Suite Prestige | 250 000 MGA |
+### 1. `/reservations` — Gestion des réservations
 
-## 📦 Articles par chambre (consommés par nuitée)
-- Gel douche × 1
-- Papier hygiénique × 1
-- Pantoufle × 1
-- Brosse à dent × 1
+| Méthode | Route | Description |
+|---------|-------|-------------|
+| POST | `/reservations/` | Créer une réservation (avec émission auto de facture) |
+| GET | `/reservations/` | Lister toutes les réservations |
+| GET | `/reservations/factures/jour` | Tableau de bord comptable du jour |
+| GET | `/reservations/{id}` | Détail d'une réservation |
+| PUT | `/reservations/{id}/payer` | Encaisser la facture |
+| PUT | `/reservations/{id}/annuler` | Annuler une réservation |
+
+**Catégories de chambres et tarifs (MGA/nuit) :**
+- Standard : 50 000 MGA
+- Suite Senior : 120 000 MGA
+- Suite Prestige : 250 000 MGA
+
+---
+
+### 2. `/menage` — Ménage & Stock
+
+| Méthode | Route | Description |
+|---------|-------|-------------|
+| POST | `/menage/rapport` | Femme de ménage notifie après ménage d'une chambre |
+| GET | `/menage/chambres` | Lister toutes les chambres et leur statut |
+| GET | `/menage/chambres/propres` | Chambres propres disponibles à la vente |
+| PUT | `/menage/chambres/{num}/statut` | Mettre à jour le statut d'une chambre |
+| GET | `/menage/stock` | Voir le stock des articles |
+| PUT | `/menage/stock` | Réapprovisionner le stock |
+
+**Articles consommés par chambre par nuitée :**
+- 1 gel douche, 1 papier hygiénique, 1 pantoufle, 1 brosse à dent
+
+---
+
+### 3. `/restaurant` — Restaurant
+
+| Méthode | Route | Description |
+|---------|-------|-------------|
+| GET | `/restaurant/menu` | Voir le menu (diffusé sur site web et Facebook) |
+| GET | `/restaurant/menu/{id}` | Détail d'un plat |
+| POST | `/restaurant/commandes` | Passer une commande |
+| GET | `/restaurant/commandes` | Lister toutes les commandes |
+| GET | `/restaurant/commandes/{id}` | Détail d'une commande |
+
+---
+
+## Auteur
+
+**dev45631** — jean.odilon.randrianarisoa@esti.mg  
+Cours : SOA & Microservices — INFO_572
