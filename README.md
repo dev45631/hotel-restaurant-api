@@ -1,5 +1,6 @@
 # Hotel & Restaurant API — INFO_572
 > Cours : SOA, Docker & Kubernetes
+> Disponible sur:https://github.com/dev45631/hotel-restaurant-api
 
 Web services RESTful pour la gestion d'un hôtel et restaurant, basés sur le workflow BPMN.
 
@@ -34,8 +35,8 @@ docker run -p 8000:8000 hotel-api
 
 ### Pré-requis : publier l'image sur Docker Hub
 ```bash
-docker build -t votre-username/hotel-api:latest .
-docker push votre-username/hotel-api:latest
+docker build -t dev45631/hotel-api:latest .
+docker push dev45631/hotel-api:latest
 ```
 > ⚠️ Remplacez `votre-username` dans `k8s/deployment.yaml` par votre vrai username Docker Hub.
 
