@@ -100,6 +100,3 @@ uvicorn main:app --reload
 | GET | `/restaurant/commandes/{id}` | Détail d'une commande |
 
 ---
-
-## Auteur
-**Josué RATOVONDRAHONA** — INFO_572
