@@ -1,0 +1,12 @@
+version: "3.9"
+
+services:
+  hotel-api:
+    build: .
+    container_name: hotel_restaurant_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app          # hot-reload en développement
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    restart: unless-stopped
